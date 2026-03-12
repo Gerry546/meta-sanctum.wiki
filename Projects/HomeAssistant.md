@@ -1,745 +1,157 @@
-# HomeAssistant
+# Home Assistant
 
-## Running Tests
+This page documents how the Home Assistant layer is maintained in this repository.
 
-- cd /usr/lib/python3-homeassistant/ptest/ && bash <(sed 's/--automake//g' run-ptest)
-- cd /usr/lib/python3-homeassistant/ptest/ && bash <(sed 's/--automake//g' run-ptest) | grep '^FAILED'
-- ptest-runner python3-homeassistant | grep '^FAIL:'
+## Scope
 
-## Todo
+The Home Assistant layer lives in:
 
-- Add all integrations to homeassistant
-- Adjust scripts etc now everything is in place
-- Start repairing pytests of all other packages
+```text
+sources/meta-homeassistant/
+```
 
-## Missing components tests
+The local automation for dependency parsing and upgrade orchestration lives in:
 
-- ${PN}-acaia \ Need bluetooth support
-- ${PN}-actron-air \
-- ${PN}-ai-task \ Unknown error
-- ${PN}-alexa-devices \
-- ${PN}-api \
-- ${PN}-apprise \
-- ${PN}-atag \ Unknown error
-- ${PN}-bluetooth \ Need bluetooth support
-- ${PN}-camera \ Need Internet access
-- ${PN}-cloud \ Need Internet access
-- ${PN}-compit \
-- ${PN}-cync \
-- ${PN}-droplet \
-- ${PN}-ekeybionyx \
-- ${PN}-energyzero \ Unknown error
-- ${PN}-esphome \ Unknown error
-- ${PN}-file-upload \ Need Internet access
-- ${PN}-fing \
-- ${PN}-firefly-iii \
-- ${PN}-flume \ Unknown error
-- ${PN}-gdacs \ Wrong numpy version for dependency numba
-- ${PN}-generic \ Need Internet access
-- ${PN}-geo-json-events \ Wrong numpy version for dependency numba
-- ${PN}-geo-rss-events \ Wrong numpy version for dependency numba
-- ${PN}-geonetnz-quakes \ Wrong numpy version for dependency numba
-- ${PN}-geonetnz-volcano \ Wrong numpy version for dependency numba
-- ${PN}-go2rtc \ Unknown error
-- ${PN}-google \ Unknown error
-- ${PN}-google-drive \ Need Internet access
-- ${PN}-google-generative-ai-conversation \ Need Internet access
-- ${PN}-govee-ble \ Need bluetooth support
-- ${PN}-habitica \
-- ${PN}-hardkernel \
-- ${PN}-hardware \
-- ${PN}-harmony \
-- ${PN}-hassio \
-- ${PN}-hddtemp \
-- ${PN}-hdmi-cec \
-- ${PN}-heos \
-- ${PN}-here-travel-time \
-- ${PN}-hisense-aehw4a1 \
-- ${PN}-history \
-- ${PN}-history-stats \
-- ${PN}-hive \
-- ${PN}-hko \
-- ${PN}-hlk-sw16 \
-- ${PN}-holiday \
-- ${PN}-home-connect \
-- ${PN}-homeassistant \
-- ${PN}-homeassistant-alerts \
-- ${PN}-homeassistant-connect-zbt2 \
-- ${PN}-homeassistant-green \
-- ${PN}-homeassistant-hardware \
-- ${PN}-homeassistant-sky-connect \
-- ${PN}-homeassistant-yellow \
-- ${PN}-homee \
-- ${PN}-homekit \
-- ${PN}-homekit-controller \
-- ${PN}-homematic \
-- ${PN}-homematicip-cloud \
-- ${PN}-homewizard \
-- ${PN}-homeworks \
-- ${PN}-honeywell \
-- ${PN}-html5 \
-- ${PN}-http \
-- ${PN}-huawei-lte \
-- ${PN}-hue \
-- ${PN}-huisbaasje \
-- ${PN}-humidifier \
-- ${PN}-hunterdouglas-powerview \
-- ${PN}-husqvarna-automower \
-- ${PN}-huum \
-- ${PN}-hvv-departures \
-- ${PN}-hydrawise \
-- ${PN}-hyperion \
-- ${PN}-ialarm \
-- ${PN}-iaqualink \
-- ${PN}-ibeacon \ Need bluetooth support
-- ${PN}-icloud \
-- ${PN}-idasen-desk \
-- ${PN}-ifttt \
-- ${PN}-igloohome \
-- ${PN}-ign-sismologia \
-- ${PN}-image \
-- ${PN}-image-processing \
-- ${PN}-image-upload \
-- ${PN}-imap \
-- ${PN}-imeon-inverter \
-- ${PN}-imgw-pib \
-- ${PN}-immich \
-- ${PN}-improv-ble \
-- ${PN}-incomfort \
-- ${PN}-inels \
-- ${PN}-influxdb \
-- ${PN}-inkbird \
-- ${PN}-input-boolean \
-- ${PN}-input-button \
-- ${PN}-input-datetime \
-- ${PN}-input-number \
-- ${PN}-input-select \
-- ${PN}-input-text \
-- ${PN}-insteon \
-- ${PN}-integration \
-- ${PN}-intellifire \
-- ${PN}-intent \
-- ${PN}-intent-script \
-- ${PN}-iometer \
-- ${PN}-ios \
-- ${PN}-iotawatt \
-- ${PN}-iotty \
-- ${PN}-ipma \
-- ${PN}-ipp \
-- ${PN}-iqvia \
-- ${PN}-irm-kmi \
-- ${PN}-iron-os \
-- ${PN}-isal \
-- ${PN}-iskra \
-- ${PN}-islamic-prayer-times \
-- ${PN}-israel-rail \
-- ${PN}-iss \
-- ${PN}-ista-ecotrend \
-- ${PN}-isy994 \
-- ${PN}-ituran \
-- ${PN}-izone \
-- ${PN}-jellyfin \
-- ${PN}-jewish-calendar \
-- ${PN}-juicenet \
-- ${PN}-justnimbus \
-- ${PN}-jvc-projector \
-- ${PN}-kaleidescape \
-- ${PN}-keenetic-ndms2 \
-- ${PN}-kegtron \
-- ${PN}-keyboard \
-- ${PN}-keymitt-ble \
-- ${PN}-kira \
-- ${PN}-kitchen-sink \
-- ${PN}-kmtronic \
-- ${PN}-knocki \
-- ${PN}-knx \
-- ${PN}-kodi \
-- ${PN}-konnected \
-- ${PN}-kostal-plenticore \
-- ${PN}-kraken \
-- ${PN}-kulersky \
-- ${PN}-lacrosse-view \
-- ${PN}-lamarzocco \
-- ${PN}-lametric \
-- ${PN}-landisgyr-heat-meter \
-- ${PN}-lastfm \
-- ${PN}-launch-library \
-- ${PN}-laundrify \
-- ${PN}-lawn-mower \
-- ${PN}-lcn \
-- ${PN}-ld2410-ble \
-- ${PN}-leaone \
-- ${PN}-led-ble \
-- ${PN}-lektrico \
-- ${PN}-letpot \
-- ${PN}-lg-netcast \
-- ${PN}-lg-soundbar \
-- ${PN}-lg-thinq \
-- ${PN}-libre-hardware-monitor \
-- ${PN}-lidarr \
-- ${PN}-life360 \
-- ${PN}-lifx \
-- ${PN}-light \
-- ${PN}-linkplay \
-- ${PN}-lirc \
-- ${PN}-litejet \
-- ${PN}-litterrobot \
-- ${PN}-livisi \
-- ${PN}-local-calendar \
-- ${PN}-local-file \
-- ${PN}-local-ip \
-- ${PN}-local-todo \
-- ${PN}-locative \
-- ${PN}-lock \
-- ${PN}-logbook \
-- ${PN}-logentries \
-- ${PN}-logger \
-- ${PN}-london-air \
-- ${PN}-london-underground \
-- ${PN}-lookin \
-- ${PN}-loqed \
-- ${PN}-lovelace \
-- ${PN}-luftdaten \
-- ${PN}-lunatone \
-- ${PN}-lupusec \
-- ${PN}-lutron \
-- ${PN}-lutron-caseta \
-- ${PN}-lyric \
-- ${PN}-madvr \
-- ${PN}-mailgun \
-- ${PN}-manual \
-- ${PN}-manual-mqtt \
-- ${PN}-marytts \
-- ${PN}-mastodon \
-- ${PN}-matrix \
-- ${PN}-matter \
-- ${PN}-maxcube \
-- ${PN}-mazda \
-- ${PN}-mcp \
-- ${PN}-mcp-server \
-- ${PN}-mealie \
-- ${PN}-meater \
-- ${PN}-medcom-ble \
-- ${PN}-media-extractor \
-- ${PN}-media-player \
-- ${PN}-media-source \
-- ${PN}-melcloud \
-- ${PN}-melissa \
-- ${PN}-melnor \
-- ${PN}-meraki \
-- ${PN}-met \
-- ${PN}-met-eireann \
-- ${PN}-meteo-france \
-- ${PN}-meteo-lt \
-- ${PN}-meteoclimatic \
-- ${PN}-metoffice \
-- ${PN}-mfi \
-- ${PN}-microbees \
-- ${PN}-microsoft \
-- ${PN}-microsoft-face \
-- ${PN}-microsoft-face-detect \
-- ${PN}-microsoft-face-identify \
-- ${PN}-miele \
-- ${PN}-mikrotik \
-- ${PN}-mill \
-- ${PN}-min-max \
-- ${PN}-minecraft-server \
-- ${PN}-minio \
-- ${PN}-mjpeg \
-- ${PN}-moat \
-- ${PN}-mobile-app \
-- ${PN}-mochad \
-- ${PN}-modbus \
-- ${PN}-modem-callerid \
-- ${PN}-modern-forms \
-- ${PN}-moehlenhoff-alpha2 \
-- ${PN}-mold-indicator \
-- ${PN}-monarch-money \
-- ${PN}-monoprice \
-- ${PN}-monzo \
-- ${PN}-moon \
-- ${PN}-mopeka \
-- ${PN}-motion-blinds \
-- ${PN}-motionblinds-ble \
-- ${PN}-motioneye \
-- ${PN}-motionmount \
-- ${PN}-mpd \
-- ${PN}-mqtt \
-- ${PN}-mqtt-eventstream \
-- ${PN}-mqtt-json \
-- ${PN}-mqtt-room \
-- ${PN}-mqtt-statestream \
-- ${PN}-mullvad \
-- ${PN}-music-assistant \
-- ${PN}-mutesync \
-- ${PN}-my \
-- ${PN}-myq \
-- ${PN}-mysensors \
-- ${PN}-mystrom \
-- ${PN}-mythicbeastsdns \
-- ${PN}-myuplink \
-- ${PN}-nam \
-- ${PN}-namecheapdns \
-- ${PN}-nanoleaf \
-- ${PN}-nasweb \
-- ${PN}-neato \
-- ${PN}-nederlandse-spoorwegen \
-- ${PN}-ness-alarm \
-- ${PN}-nest \
-- ${PN}-netatmo \
-- ${PN}-netgear \
-- ${PN}-netgear-lte \
-- ${PN}-network \
-- ${PN}-nexia \
-- ${PN}-nextbus \
-- ${PN}-nextcloud \
-- ${PN}-nextdns \
-- ${PN}-nfandroidtv \
-- ${PN}-nibe-heatpump \
-- ${PN}-nice-go \
-- ${PN}-nightscout \
-- ${PN}-niko-home-control \
-- ${PN}-nina \
-- ${PN}-nintendo-parental-controls \
-- ${PN}-nmap-tracker \
-- ${PN}-nmbs \
-- ${PN}-no-ip \
-- ${PN}-nobo-hub \
-- ${PN}-nordpool \
-- ${PN}-notify \
-- ${PN}-notify-events \
-- ${PN}-notion \
-- ${PN}-nsw-fuel-station \
-- ${PN}-nsw-rural-fire-service-feed \
-- ${PN}-ntfy \
-- ${PN}-nuheat \
-- ${PN}-nuki \
-- ${PN}-numato \
-- ${PN}-number \
-- ${PN}-nut \
-- ${PN}-nws \
-- ${PN}-nx584 \
-- ${PN}-nyt-games \
-- ${PN}-nzbget \
-- ${PN}-obihai \
-- ${PN}-octoprint \
-- ${PN}-ohme \
-- ${PN}-ollama \
-- ${PN}-omnilogic \
-- ${PN}-onboarding \
-- ${PN}-oncue \
-- ${PN}-ondilo-ico \
-- ${PN}-onedrive \
-- ${PN}-onewire \
-- ${PN}-onkyo \
-- ${PN}-onvif \
-- ${PN}-open-meteo \
-- ${PN}-open-router \
-- ${PN}-openai-conversation \
-- ${PN}-openalpr-cloud \
-- ${PN}-openerz \
-- ${PN}-openexchangerates \
-- ${PN}-opengarage \
-- ${PN}-openhardwaremonitor \
-- ${PN}-openhome \
-- ${PN}-openrgb \
-- ${PN}-opensky \
-- ${PN}-opentherm-gw \
-- ${PN}-openuv \
-- ${PN}-openweathermap \
-- ${PN}-opnsense \
-- ${PN}-opower \
-- ${PN}-oralb \
-- ${PN}-osoenergy \
-- ${PN}-otbr \
-- ${PN}-otp \
-- ${PN}-ourgroceries \
-- ${PN}-overkiz \
-- ${PN}-overseerr \
-- ${PN}-ovo-energy \
-- ${PN}-owntracks \
-- ${PN}-p1-monitor \
-- ${PN}-palazzetti \
-- ${PN}-panasonic-viera \
-- ${PN}-pandora \
-- ${PN}-panel-custom \
-- ${PN}-paperless-ngx \
-- ${PN}-peblar \
-- ${PN}-peco \
-- ${PN}-pegel-online \
-- ${PN}-permobil \
-- ${PN}-persistent-notification \
-- ${PN}-person \
-- ${PN}-pglab \
-- ${PN}-philips-js \
-- ${PN}-pi-hole \
-- ${PN}-picnic \
-- ${PN}-pilight \
-- ${PN}-ping \
-- ${PN}-pjlink \
-- ${PN}-plaato \
-- ${PN}-plant \
-- ${PN}-playstation-network \
-- ${PN}-plex \
-- ${PN}-plugwise \
-- ${PN}-plum-lightpad \
-- ${PN}-point \
-- ${PN}-pooldose \
-- ${PN}-poolsense \
-- ${PN}-portainer \
-- ${PN}-powerfox \
-- ${PN}-powerwall \
-- ${PN}-private-ble-device \
-- ${PN}-probe-plus \
-- ${PN}-profiler \
-- ${PN}-progettihwsw \
-- ${PN}-prometheus \
-- ${PN}-prosegur \
-- ${PN}-prowl \
-- ${PN}-proximity \
-- ${PN}-prusalink \
-- ${PN}-ps4 \
-- ${PN}-pterodactyl \
-- ${PN}-pure-energie \
-- ${PN}-purpleair \
-- ${PN}-push \
-- ${PN}-pushbullet \
-- ${PN}-pushover \
-- ${PN}-pvoutput \
-- ${PN}-pvpc-hourly-pricing \
-- ${PN}-pyload \
-- ${PN}-python-script \
-- ${PN}-qbittorrent \
-- ${PN}-qbus \
-- ${PN}-qingping \
-- ${PN}-qld-bushfire \
-- ${PN}-qnap \
-- ${PN}-qnap-qsw \
-- ${PN}-quantum-gateway \
-- ${PN}-qwikswitch \
-- ${PN}-rabbitair \
-- ${PN}-rachio \
-- ${PN}-radarr \
-- ${PN}-radio-browser \
-- ${PN}-radiotherm \
-- ${PN}-rainbird \
-- ${PN}-rainforest-eagle \
-- ${PN}-rainforest-raven \
-- ${PN}-rainmachine \
-- ${PN}-random \
-- ${PN}-rapt-ble \
-- ${PN}-raspberry-pi \
-- ${PN}-rdw \
-- ${PN}-recollect-waste \
-- ${PN}-recorder \
-- ${PN}-recovery-mode \
-- ${PN}-reddit \
-- ${PN}-refoss \
-- ${PN}-rehlko \
-- ${PN}-remember-the-milk \
-- ${PN}-remote \
-- ${PN}-remote-calendar \
-- ${PN}-renault \
-- ${PN}-renson \
-- ${PN}-reolink \
-- ${PN}-repairs \
-- ${PN}-rest \
-- ${PN}-rest-command \
-- ${PN}-rflink \
-- ${PN}-rfxtrx \
-- ${PN}-rhasspy \
-- ${PN}-ridwell \
-- ${PN}-ring \
-- ${PN}-risco \
-- ${PN}-rituals-perfume-genie \
-- ${PN}-rmvtransport \
-- ${PN}-roborock \
-- ${PN}-roku \
-- ${PN}-romy \
-- ${PN}-roomba \
-- ${PN}-roon \
-- ${PN}-route-b-smart-meter \
-- ${PN}-rova \
-- ${PN}-rpi-power \
-- ${PN}-rss-feed-template \
-- ${PN}-ruckus-unleashed \
-- ${PN}-russound-rio \
-- ${PN}-ruuvi-gateway \
-- ${PN}-ruuvitag-ble \
-- ${PN}-rympro \
-- ${PN}-sabnzbd \
-- ${PN}-samsungtv \
-- ${PN}-sanix \
-- ${PN}-satel-integra \
-- ${PN}-scene \
-- ${PN}-schedule \
-- ${PN}-schlage \
-- ${PN}-scrape \
-- ${PN}-screenlogic \
-- ${PN}-script \
-- ${PN}-search \
-- ${PN}-season \
-- ${PN}-select \
-- ${PN}-sense \
-- ${PN}-sensibo \
-- ${PN}-sensirion-ble \
-- ${PN}-sensor \
-- ${PN}-sensorpro \
-- ${PN}-sensorpush \
-- ${PN}-sensorpush-cloud \
-- ${PN}-sensoterra \
-- ${PN}-sentry \
-- ${PN}-senz \
-- ${PN}-seventeentrack \
-- ${PN}-sfr-box \
-- ${PN}-sftp-storage \
-- ${PN}-sharkiq \
-- ${PN}-shell-command \
-- ${PN}-shelly \
-- ${PN}-shopping-list \
-- ${PN}-sia \
-- ${PN}-sigfox \
-- ${PN}-sighthound \
-- ${PN}-signal-messenger \
-- ${PN}-simplefin \
-- ${PN}-simplepush \
-- ${PN}-simplisafe \
-- ${PN}-siren \
-- ${PN}-sky-remote \
-- ${PN}-skybell \
-- ${PN}-slack \
-- ${PN}-sleep-as-android \
-- ${PN}-sleepiq \
-- ${PN}-slide-local \
-- ${PN}-slimproto \
-- ${PN}-sma \
-- ${PN}-smappee \
-- ${PN}-smarla \
-- ${PN}-smart-meter-texas \
-- ${PN}-smartthings \
-- ${PN}-smarttub \
-- ${PN}-smarty \
-- ${PN}-smhi \
-- ${PN}-smlight \
-- ${PN}-sms \
-- ${PN}-smtp \
-- ${PN}-snapcast \
-- ${PN}-snips \
-- ${PN}-snmp \
-- ${PN}-snoo \
-- ${PN}-snooz \
-- ${PN}-solaredge \
-- ${PN}-solarlog \
-- ${PN}-solax \
-- ${PN}-soma \
-- ${PN}-somfy-mylink \
-- ${PN}-sonarr \
-- ${PN}-songpal \
-- ${PN}-sonos \
-- ${PN}-soundtouch \
-- ${PN}-spaceapi \
-- ${PN}-spc \
-- ${PN}-speedtestdotnet \
-- ${PN}-spider \
-- ${PN}-spotify \
-- ${PN}-sql \
-- ${PN}-squeezebox \
-- ${PN}-srp-energy \
-- ${PN}-ssdp \
-- ${PN}-starline \
-- ${PN}-starlink \
-- ${PN}-startca \
-- ${PN}-statistics \
-- ${PN}-statsd \
-- ${PN}-steam-online \
-- ${PN}-steamist \
-- ${PN}-stiebel-eltron \
-- ${PN}-stookwijzer \
-- ${PN}-stream \
-- ${PN}-streamlabswater \
-- ${PN}-stt \
-- ${PN}-subaru \
-- ${PN}-suez-water \
-- ${PN}-sun \
-- ${PN}-sunricher-dali \
-- ${PN}-sunweg \
-- ${PN}-surepetcare \
-- ${PN}-swiss-public-transport \
-- ${PN}-switch \
-- ${PN}-switch-as-x \
-- ${PN}-switchbee \
-- ${PN}-switchbot \
-- ${PN}-switchbot-cloud \
-- ${PN}-switcher-kis \
-- ${PN}-syncthing \
-- ${PN}-syncthru \
-- ${PN}-synology-dsm \
-- ${PN}-system-bridge \
-- ${PN}-system-health \
-- ${PN}-system-log \
-- ${PN}-systemmonitor \
-- ${PN}-tado \
-- ${PN}-tag \
-- ${PN}-tailscale \
-- ${PN}-tailwind \
-- ${PN}-tami4 \
-- ${PN}-tankerkoenig \
-- ${PN}-tasmota \
-- ${PN}-tautulli \
-- ${PN}-tcp \
-- ${PN}-technove \
-- ${PN}-tedee \
-- ${PN}-telegram \
-- ${PN}-telegram-bot \
-- ${PN}-tellduslive \
-- ${PN}-temper \
-- ${PN}-template \
-- ${PN}-tensorflow \
-- ${PN}-tesla-fleet \
-- ${PN}-tesla-wall-connector \
-- ${PN}-teslemetry \
-- ${PN}-tessie \
-- ${PN}-text \
-- ${PN}-thermobeacon \
-- ${PN}-thermopro \
-- ${PN}-thethingsnetwork \
-- ${PN}-thread \
-- ${PN}-threshold \
-- ${PN}-tibber \
-- ${PN}-tile \
-- ${PN}-tilt-ble \
-- ${PN}-tilt-pi \
-- ${PN}-time \
-- ${PN}-time-date \
-- ${PN}-timer \
-- ${PN}-tod \
-- ${PN}-todo \
-- ${PN}-todoist \
-- ${PN}-togrill \
-- ${PN}-tolo \
-- ${PN}-tomato \
-- ${PN}-tomorrowio \
-- ${PN}-toon \
-- ${PN}-totalconnect \
-- ${PN}-touchline-sl \
-- ${PN}-tplink \
-- ${PN}-tplink-omada \
-- ${PN}-traccar \
-- ${PN}-traccar-server \
-- ${PN}-trace \
-- ${PN}-tractive \
-- ${PN}-tradfri \
-- ${PN}-trafikverket-camera \
-- ${PN}-trafikverket-ferry \
-- ${PN}-trafikverket-train \
-- ${PN}-trafikverket-weatherstation \
-- ${PN}-transmission \
-- ${PN}-transport-nsw \
-- ${PN}-trend \
-- ${PN}-triggercmd \
-- ${PN}-tts \
-- ${PN}-tuya \
-- ${PN}-twentemilieu \
-- ${PN}-twilio \
-- ${PN}-twinkly \
-- ${PN}-twitch \
-- ${PN}-uk-transport \
-- ${PN}-ukraine-alarm \
-- ${PN}-unifi \
-- ${PN}-unifiprotect \
-- ${PN}-universal \
-- ${PN}-upb \
-- ${PN}-upcloud \
-- ${PN}-update \
-- ${PN}-upnp \
-- ${PN}-uptime \
-- ${PN}-uptime-kuma \
-- ${PN}-uptimerobot \
-- ${PN}-usage-prediction \
-- ${PN}-usb \
-- ${PN}-usgs-earthquakes-feed \
-- ${PN}-utility-meter \
-- ${PN}-uvc \
-- ${PN}-v2c \
-- ${PN}-vacuum \
-- ${PN}-vallox \
-- ${PN}-valve \
-- ${PN}-vegehub \
-- ${PN}-velbus \
-- ${PN}-velux \
-- ${PN}-venstar \
-- ${PN}-vera \
-- ${PN}-verisure \
-- ${PN}-version \
-- ${PN}-vesync \
-- ${PN}-vicare \
-- ${PN}-victron-remote-monitoring \
-- ${PN}-vilfo \
-- ${PN}-vizio \
-- ${PN}-vlc-telnet \
-- ${PN}-vodafone-station \
-- ${PN}-voicerss \
-- ${PN}-voip \
-- ${PN}-volumio \
-- ${PN}-volvo \
-- ${PN}-volvooncall \
-- ${PN}-wake-on-lan \
-- ${PN}-wake-word \
-- ${PN}-wallbox \
-- ${PN}-waqi \
-- ${PN}-water-heater \
-- ${PN}-watergate \
-- ${PN}-watttime \
-- ${PN}-waze-travel-time \
-- ${PN}-weather \
-- ${PN}-weatherflow \
-- ${PN}-weatherflow-cloud \
-- ${PN}-weatherkit \
-- ${PN}-webdav \
-- ${PN}-webhook \
-- ${PN}-webmin \
-- ${PN}-webostv \
-- ${PN}-websocket-api \
-- ${PN}-weheat \
-- ${PN}-wemo \
-- ${PN}-whirlpool \
-- ${PN}-whois \
-- ${PN}-wiffi \
-- ${PN}-wilight \
-- ${PN}-withings \
-- ${PN}-wiz \
-- ${PN}-wled \
-- ${PN}-wmspro \
-- ${PN}-wolflink \
-- ${PN}-workday \
-- ${PN}-worldclock \
-- ${PN}-ws66i \
-- ${PN}-wsdot \
-- ${PN}-wyoming \
-- ${PN}-xbox \
-- ${PN}-xiaomi \
-- ${PN}-xiaomi-aqara \
-- ${PN}-xiaomi-ble \
-- ${PN}-xiaomi-miio \
-- ${PN}-yale \
-- ${PN}-yale-smart-alarm \
-- ${PN}-yalexs-ble \
-- ${PN}-yamaha \
-- ${PN}-yamaha-musiccast \
-- ${PN}-yandex-transport \
-- ${PN}-yandextts \
-- ${PN}-yardian \
-- ${PN}-yeelight \
-- ${PN}-yolink \
-- ${PN}-youless \
-- ${PN}-youtube \
-- ${PN}-zamg \
-- ${PN}-zeroconf \
-- ${PN}-zerproc \
-- ${PN}-zeversolar \
-- ${PN}-zha \
-- ${PN}-zimi \
-- ${PN}-zodiac \
-- ${PN}-zone \
-- ${PN}-zwave-js \
-- ${PN}-zwave-me \
+```text
+scripts/homeassistant/
+```
+
+This page is the operational reference for release updates, package upgrade runs, and validation.
+
+## Key Files And Directories
+
+- `sources/meta-homeassistant/recipes-homeassistant/homeassistant/`
+- `sources/meta-homeassistant/recipes-devtools/python/`
+- `sources/meta-homeassistant/scripts/layers.json`
+- `sources/meta-homeassistant/scripts/integrations.json`
+- `scripts/homeassistant/ha_workflow.py`
+
+## Main Automation Entry Point
+
+The main entry point is:
+
+```sh
+uv run --project . python scripts/homeassistant/ha_workflow.py <stage>
+```
+
+Supported stages:
+
+- `parse`
+- `upgrade`
+- `patch`
+- `branch`
+- `all`
+
+## Standard Release Update Flow
+
+The normal staged flow is:
+
+1. create or switch to a branch in `sources/meta-homeassistant`
+2. parse Home Assistant requirements for a target tag
+3. upgrade matching Yocto recipes where the required version is newer
+4. patch the Home Assistant recipe and test package include file
+5. validate the affected package or image
+
+### One-command flow
+
+```sh
+uv run --project . python scripts/homeassistant/ha_workflow.py all -v <ha-version> --branch <branch-name>
+```
+
+### Individual stages
+
+```sh
+uv run --project . python scripts/homeassistant/ha_workflow.py parse -v <ha-version>
+uv run --project . python scripts/homeassistant/ha_workflow.py upgrade -v <ha-version>
+uv run --project . python scripts/homeassistant/ha_workflow.py patch -v <ha-version>
+```
+
+## Output Artifacts
+
+The automation stores its working artifacts next to the Home Assistant scripts:
+
+- `scripts/homeassistant/<version>.csv`
+- `scripts/homeassistant/upgraded_components_<version>.csv`
+- `scripts/homeassistant/upgrade_logs/`
+- `scripts/homeassistant/HA/` for the temporary Home Assistant checkout when not cleaned
+
+## What The Stages Actually Do
+
+### parse
+
+- checks out the requested Home Assistant version
+- reads integration manifests
+- compares requirements with known Yocto recipes
+- writes a summary CSV
+
+### upgrade
+
+- reads the parsed CSV
+- determines which existing recipes need a version bump
+- runs the upgrade helper per matching recipe
+- writes per-package logs
+
+### patch
+
+- updates the Home Assistant recipe dependency versions
+- renames the Home Assistant recipe file to match the selected version
+- updates `integrations.inc`, removing integrations that disappeared from Home Assistant and conservatively adding new ones only when their dependency recipes exist
+- updates `integrations-tests.inc`, adding newly detected tests and removing entries for integrations that no longer have tests; test entries are only kept for integrations that remain present in `integrations.inc`
+
+## Separate Compatibility Scripts
+
+These wrappers still exist for staged use:
+
+- `scripts/homeassistant/parse_ha_requirements.py`
+- `scripts/homeassistant/run_ha_upgrades_from_csv.py`
+- `scripts/homeassistant/update_homeassistant_components.py`
+
+Use them if you want the old split execution style.
+
+## VS Code Tasks
+
+Useful tasks for this workflow:
+
+- `HomeAssistant: analyze integrations`
+- `HomeAssistant: upgrade integrations`
+- `HomeAssistant: patch layer from CSV`
+- `HomeAssistant: full upgrade workflow`
+
+## Validation
+
+For validation, prefer the smallest useful scope first:
+
+- `Test HomeAssistant Package`
+- `Test HomeAssistant PTest`
+- `Test HomeAssistant Layer` only for broader changes
+- `Test HomeAssistant Pip Check` when dependency sanity is relevant
+
+See [Other/Testing.md](../Other/Testing.md) for the general testing strategy.
+
+## On-target Test Commands
+
+When working inside a target or ptest image, these are useful commands:
+
+```sh
+cd /usr/lib/python3-homeassistant/ptest/ && bash <(sed 's/--automake//g' run-ptest)
+cd /usr/lib/python3-homeassistant/ptest/ && bash <(sed 's/--automake//g' run-ptest) | grep '^FAILED'
+ptest-runner python3-homeassistant | grep '^FAIL:'
+```
+
+## Practical Notes
+
+- Blank lines inside multiline Yocto dependency strings are dangerous and should be avoided.
+- The patch stage is expected to rename the Home Assistant recipe file to the requested version.
+- Integration and test-package syncing is only safe against a full parse summary; if the CSV was generated with filters such as `--upgrade-only` or `--integrations-only`, those sync steps are skipped on purpose.
+- Not every missing Home Assistant dependency is an upgrade candidate; some are missing recipes that need separate packaging work.
+- The historical backlog of missing component tests is tracked in [HomeAssistant-Missing-Component-Tests.md](HomeAssistant-Missing-Component-Tests.md).
+
+## Restart Checklist
+
+If you come back to this area after time away:
+
+1. inspect `scripts/homeassistant/`
+2. inspect `sources/meta-homeassistant/recipes-homeassistant/homeassistant/`
+3. confirm the target Home Assistant version
+4. decide whether you are rerunning `parse`, `upgrade`, `patch`, or the full flow
+5. run the narrowest useful validation task afterward

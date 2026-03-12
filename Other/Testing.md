@@ -1,62 +1,73 @@
-# RAUC Automated Bundle Installation Test
+# Testing
 
-This section describes how to use the `rauc-test.sh` script to automatically test RAUC bundle installation in QEMU for Meta Sanctum images.
+This page describes how validation is normally done in this repository.
 
-## Purpose
+## General Rule
 
-The script verifies that a RAUC bundle can be installed and that the device correctly switches boot slots after an update. It is designed for automated testing in CI and local development.
+Test the smallest useful scope first.
 
-## Usage
+- Recipe change: test the recipe or its ptest image first.
+- Image change: build the affected image.
+- Wide dependency change: expect several builds or tests.
 
-Run the script from the project root:
+Avoid full-layer rebuilds when a narrow target is sufficient.
+
+## Preferred VS Code Tasks
+
+These tasks already exist in the workspace and should be preferred when they match the need:
+
+- `Test HomeAssistant Package`
+- `Test HomeAssistant Layer`
+- `Test HomeAssistant PTest`
+- `Test HomeAssistant Pip Check`
+- `Rauc Test`
+
+## Home Assistant Validation
+
+For Home Assistant maintenance, the common validation flow is:
+
+1. build the affected package image first when possible
+2. use `Test HomeAssistant Package` for targeted checks
+3. run `Test HomeAssistant PTest` when the package exposes ptests
+4. use `Test HomeAssistant Layer` only when the change is broad enough to justify it
+
+Operational details for the package maintenance workflow are in [Projects/HomeAssistant.md](../Projects/HomeAssistant.md).
+
+## RAUC Automated Bundle Installation Test
+
+The repository includes `tests/rauc-test.sh` to validate bundle installation and boot slot switching in QEMU.
+
+### Usage
 
 ```sh
 ./tests/rauc-test.sh [MACHINE]
 ```
 
-- `MACHINE`: Target machine (default: `qemux86-64n`). Supported values:
-  - `qemux86-64n`
-  - `qemuarm64-a72`
+Supported machine values documented in the script include:
 
-## Prerequisites
+- `qemux86-64n`
+- `qemuarm64-a72`
 
-- Yocto build environment initialized
-- QEMU images and RAUC bundle built for the target machine
-- `runqemu`, `ssh`, `scp`, and `rauc` available in your `PATH`
+### Purpose
 
-## Test Steps
+The test verifies that:
 
-1. **Launch QEMU** for the selected machine.
-2. **Wait for SSH** to become available.
-3. **Copy RAUC bundle** to the guest.
-4. **Detect initial booted slot** using `rauc status`.
-5. **Install the bundle** via `rauc install`.
-6. **Reboot the guest**.
-7. **Wait for SSH** after reboot.
-8. **Check booted slot** to verify slot switch.
-9. **Shutdown QEMU**.
+1. a RAUC bundle can be copied to the guest
+2. installation succeeds
+3. the system reboots correctly
+4. the active slot changes as expected
 
-## Output Files
+### Output Files
 
-After running the test, the following files are generated for review:
+The script generates output files for investigation, including:
 
-- `rauc-status-before.txt`: RAUC status before installation
-- `rauc-status-after.txt`: RAUC status after installation and reboot
-- `rauc-info.txt`: Bundle information
-- `qemu.log`: QEMU console output
+- `rauc-status-before.txt`
+- `rauc-status-after.txt`
+- `rauc-info.txt`
+- `qemu.log`
 
-## Example
+### Troubleshooting
 
-```sh
-./tests/rauc-test.sh qemuarm64-a72
-```
-
-## Troubleshooting
-
-- If the script fails to detect the booted slot, check `rauc-status-before.txt` for details.
-- Ensure QEMU images and RAUC bundles are built for the correct machine.
-- Review `qemu.log` for QEMU startup issues.
-
----
-
-For more details, see [`tests/rauc-test.sh`](../../tests/rauc-test.sh).
+- If slot detection fails, inspect `rauc-status-before.txt`.
+- If boot does not complete, inspect `qemu.log`.
+- Verify that the expected image and bundle were built for the selected machine.
